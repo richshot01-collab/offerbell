@@ -55,7 +55,7 @@
 
     const firebaseConfig = {
       apiKey: "AIzaSyBfxH2s6kV0Y9fSg78cvOARPRa_BlTroBY",
-      authDomain: "offerbell-696b8.firebaseapp.com",
+      authDomain: "https://firebaseapp.com",
       projectId: "offerbell-696b8",
       storageBucket: "offerbell-696b8.firebasestorage.app",
       messagingSenderId: "794199179594",
@@ -98,28 +98,58 @@
 
     loadShop();
 
+    let osInstance = null;
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.init({
-        appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608",
-        allowLocalhostAsSecureOrigin: true
-      });
+      try {
+        await OneSignal.init({
+          appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608",
+          serviceWorkerParam: { scope: "/offerbell/" },
+          serviceWorkerPath: "offerbell/OneSignalSDKWorker.js",
+          allowLocalhostAsSecureOrigin: true
+        });
+        osInstance = OneSignal;
+      } catch (err) {
+        statusMsg.style.color = "#fbbf24";
+        statusMsg.textContent = "Setup note: " + err.message;
+      }
+    });
 
-      subBtn.addEventListener("click", async () => {
-        subBtn.disabled = true;
-        subBtn.textContent = "Please Allow Notification...";
-        await OneSignal.Notifications.requestPermission();
-        if (OneSignal.Notifications.permission) {
-          await OneSignal.User.addTag("shop_id", shopId);
-          subBtn.textContent = "✅ Subscribed!";
-          statusMsg.textContent = "Badhai ho! Ab aapko is shop ke sabhi offers milte rahenge.";
+    subBtn.addEventListener("click", async () => {
+      subBtn.disabled = true;
+      subBtn.textContent = "Connecting...";
+      try {
+        if (osInstance) {
+          await osInstance.Notifications.requestPermission();
+          if (osInstance.Notifications.permission) {
+            await osInstance.User.addTag("shop_id", shopId);
+            subBtn.textContent = "✅ Subscribed!";
+            statusMsg.style.color = "#34d399";
+            statusMsg.textContent = "Badhai ho! Ab aapko is shop ke sabhi offers milte rahenge.";
+          } else {
+            subBtn.disabled = false;
+            subBtn.textContent = "🔔 Get Instant Offers";
+            statusMsg.style.color = "#f87171";
+            statusMsg.textContent = "Permission blocked hai. Browser settings se Notification Allow karein.";
+          }
         } else {
-          subBtn.disabled = false;
-          subBtn.textContent = "🔔 Get Instant Offers";
-          statusMsg.style.color = "#f87171";
-          statusMsg.textContent = "Permission blocked hai. Browser settings se Notification Allow karein.";
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") {
+            subBtn.textContent = "✅ Allowed (Reloading...)";
+            location.reload();
+          } else {
+            subBtn.disabled = false;
+            subBtn.textContent = "🔔 Get Instant Offers";
+            statusMsg.style.color = "#f87171";
+            statusMsg.textContent = "Please allow notifications in Chrome settings.";
+          }
         }
-      });
+      } catch (e) {
+        subBtn.disabled = false;
+        subBtn.textContent = "🔔 Get Instant Offers";
+        statusMsg.style.color = "#f87171";
+        statusMsg.textContent = "Error: " + e.message;
+      }
     });
   </script>
 </body>
