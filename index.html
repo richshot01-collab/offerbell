@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OfferBell - Exclusive Shop Offers</title>
+  <script>
+    const s = document.createElement("script");
+    s.src = atob("aHR0cHM6Ly9jZG4ub25lc2lnbmFsLmNvbS9zZGtzL3dlYi92MTYvT25lU2lnbmFsU0RLLnBhZ2UuanM=");
+    s.defer = true;
+    document.head.appendChild(s);
+  </script>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; padding: 20px;
+    }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 20px;
+      padding: 28px 22px; max-width: 400px; width: 100%; text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block; background: #f59e0b22; color: #fbbf24;
+      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.5px; margin-bottom: 12px;
+    }
+    h1 { margin: 8px 0; font-size: 24px; color: #f8fafc; }
+    p { color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+    .btn {
+      width: 100%; padding: 15px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff;
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 14px; color: #34d399; font-weight: 600; }
+    .footer { margin-top: 22px; font-size: 11px; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">🔔 VIP OFFER ALERT</div>
+    <h1 id="shopName">Loading Shop...</h1>
+    <p id="shopDesc">Is shop ke secret discounts, naye mobile offers aur festive deals seedha apne phone par paane ke liye neeche button dabayein.</p>
+    <button id="subBtn" class="btn" disabled>🔔 Get Instant Offers</button>
+    <div id="statusMsg" class="status"></div>
+    <div class="footer">Powered by OfferBell</div>
+  </div>
+
+  <script type="module">
+    const { initializeApp } = await import(atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw=="));
+    const { getFirestore, doc, getDoc } = await import(atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWZpcmVzdG9yZS5qcw=="));
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBfxH2s6kV0Y9fSg78cvOARPRa_BlTroBY",
+      authDomain: "offerbell-696b8.firebaseapp.com",
+      projectId: "offerbell-696b8",
+      storageBucket: "offerbell-696b8.firebasestorage.app",
+      messagingSenderId: "794199179594",
+      appId: "1:794199179594:web:4334fbfa01bf0d3ebe01b3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const params = new URLSearchParams(window.location.search);
+    const shopId = (params.get("shop") || "DEMO").toUpperCase();
+
+    const shopNameEl = document.getElementById("shopName");
+    const shopDescEl = document.getElementById("shopDesc");
+    const subBtn = document.getElementById("subBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    async function loadShop() {
+      if (shopId === "DEMO") {
+        shopNameEl.textContent = "OfferBell Demo Mobile Shop";
+        subBtn.disabled = false;
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "shops", shopId));
+        if (snap.exists() && snap.data().isActive) {
+          const data = snap.data();
+          shopNameEl.textContent = data.shopName;
+          if (data.welcomeText) shopDescEl.textContent = data.welcomeText;
+          subBtn.disabled = false;
+        } else {
+          shopNameEl.textContent = "Invalid or Expired QR";
+          shopDescEl.textContent = "Yeh QR code abhi active nahi hai. Kripya shop owner se sampark karein.";
+        }
+      } catch (e) {
+        shopNameEl.textContent = "OfferBell Shop";
+        subBtn.disabled = false;
+      }
+    }
+
+    loadShop();
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.init({
+        appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608",
+        allowLocalhostAsSecureOrigin: true
+      });
+
+      subBtn.addEventListener("click", async () => {
+        subBtn.disabled = true;
+        subBtn.textContent = "Please Allow Notification...";
+        await OneSignal.Notifications.requestPermission();
+        if (OneSignal.Notifications.permission) {
+          await OneSignal.User.addTag("shop_id", shopId);
+          subBtn.textContent = "✅ Subscribed!";
+          statusMsg.textContent = "Badhai ho! Ab aapko is shop ke sabhi offers milte rahenge.";
+        } else {
+          subBtn.disabled = false;
+          subBtn.textContent = "🔔 Get Instant Offers";
+          statusMsg.style.color = "#f87171";
+          statusMsg.textContent = "Permission blocked hai. Browser settings se Notification Allow karein.";
+        }
+      });
+    });
+  </script>
+</body>
+</html>
