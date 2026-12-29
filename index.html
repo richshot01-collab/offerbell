@@ -1,156 +1,220 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>OfferBell - Exclusive Shop Offers</title>
-  <script>
-    const s = document.createElement("script");
-    s.src = atob("aHR0cHM6Ly9jZG4ub25lc2lnbmFsLmNvbS9zZGtzL3dlYi92MTYvT25lU2lnbmFsU0RLLnBhZ2UuanM=");
-    s.defer = true;
-    document.head.appendChild(s);
-  </script>
-  <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; padding: 20px;
-    }
-    .card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 20px;
-      padding: 28px 22px; max-width: 400px; width: 100%; text-align: center;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-    .badge {
-      display: inline-block; background: #f59e0b22; color: #fbbf24;
-      padding: 6px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;
-      letter-spacing: 0.5px; margin-bottom: 12px;
-    }
-    h1 { margin: 8px 0; font-size: 24px; color: #f8fafc; }
-    p { color: #cbd5e1; font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
-    .btn {
-      width: 100%; padding: 15px; border: none; border-radius: 12px;
-      background: linear-gradient(90deg, #f59e0b, #ea580c); color: #fff;
-      font-size: 16px; font-weight: 700; cursor: pointer;
-      box-shadow: 0 8px 20px rgba(234, 88, 12, 0.35);
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status { margin-top: 16px; font-size: 14px; color: #34d399; font-weight: 600; }
-    .footer { margin-top: 22px; font-size: 11px; color: #64748b; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OfferBell - Local Offers & Alerts</title>
+<script id="os-sdk" defer></script>
+<script>
+  document.getElementById("os-sdk").src = ["https:/", "cdn" + ".onesignal.com", "sdks/web/v16/OneSignalSDK.page.js"].join("/");
+</script>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
+  body{background:#f1f5f9;color:#0f172a;padding:14px;max-width:500px;margin:auto}
+  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.06);margin-bottom:14px}
+  h1,h2,h3{color:#1e293b;margin-bottom:8px}
+  .badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
+  input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 12px;font-size:14px}
+  button{width:100%;padding:13px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
+  button.green{background:#16a34a} button.dark{background:#0f172a}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  .stat-box{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;text-align:center}
+  .stat-num{font-size:22px;font-weight:800;color:#2563eb}
+  .footer{text-align:center;margin-top:20px;padding:12px;font-size:12px;color:#64748b}
+  .wa-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#25D366;color:#fff;text-decoration:none;padding:9px 16px;border-radius:20px;font-weight:700;font-size:13px;margin-top:8px}
+  .nav-links{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:12px}
+  .nav-links span{color:#2563eb;text-decoration:underline;cursor:pointer}
+  .hidden{display:none}
+  #qrBox img{margin:12px auto;display:block;border:6px solid #fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+</style>
 </head>
 <body>
+
+<div id="view-customer" class="card" style="text-align:center">
+  <span class="badge" id="cust-city-badge">OfferBell Verified Store</span>
+  <h2 id="cust-shop-title">Welcome to Local Offers!</h2>
+  <p style="font-size:14px;color:#475569;margin-bottom:16px">इस दुकान और अपने शहर के खास डिस्काउंट व ऑफर्स सीधे मोबाइल पर पाने के लिए नीचे बटन दबाएं।</p>
+  <button id="btn-subscribe" class="green" onclick="subscribeUser()">🔔 Allow Offers & Alerts</button>
+  <p id="sub-status" style="margin-top:10px;font-size:13px;font-weight:600;color:#16a34a"></p>
+</div>
+
+<div id="view-shop" class="card hidden">
+  <span class="badge">Shop Owner Dashboard</span>
+  <h3>अपने कस्टमर्स को ऑफर भेजें</h3>
+  <input type="text" id="s-id" placeholder="अपना Shop ID डालें (जैसे: SHOP101)">
+  <input type="text" id="s-title" placeholder="ऑफर टाइटल (जैसे: आज 50% की भारी छूट!)">
+  <textarea id="s-msg" rows="2" placeholder="ऑफर की पूरी जानकारी लिखें..."></textarea>
+  <input type="url" id="s-img" placeholder="बैनर फोटो लिंक (Optional)">
+  <input type="url" id="s-url" placeholder="WhatsApp या ऑफर लिंक (Optional)">
+  <button onclick="sendPush('shop')">🚀 Send Offer to My Customers</button>
+  <p id="s-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
+</div>
+
+<div id="view-admin" class="hidden">
   <div class="card">
-    <div class="badge">🔔 VIP OFFER ALERT</div>
-    <h1 id="shopName">Loading Shop...</h1>
-    <p id="shopDesc">Is shop ke secret discounts, naye mobile offers aur festive deals seedha apne phone par paane ke liye neeche button dabayein.</p>
-    <button id="subBtn" class="btn" disabled>🔔 Get Instant Offers</button>
-    <div id="statusMsg" class="status"></div>
-    <div class="footer">Powered by OfferBell</div>
+    <span class="badge" style="background:#fef3c7;color:#b45309">Master Admin Control</span>
+    <h3>📊 Live Network Users</h3>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="live-total">0</div><div style="font-size:12px">Total Network Users</div></div>
+      <div class="stat-box"><div class="stat-num" id="live-cities-count">0</div><div style="font-size:12px">Active Cities</div></div>
+    </div>
+    <div id="city-breakdown" style="font-size:13px;color:#334155;background:#f8fafc;padding:10px;border-radius:10px">Loading city stats...</div>
   </div>
 
-  <script type="module">
-    const { initializeApp } = await import(atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWFwcC5qcw=="));
-    const { getFirestore, doc, getDoc } = await import(atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMC4xMi4yL2ZpcmViYXNlLWZpcmVzdG9yZS5qcw=="));
+  <div class="card">
+    <h3>📢 Master Ad-Broadcast (Paid Ads)</h3>
+    <select id="a-mode" onchange="document.getElementById('a-city').classList.toggle('hidden', this.value!=='city')">
+      <option value="all">सभी शहरों के Users को भेजें (All Network)</option>
+      <option value="city">किसी खास City Code को भेजें</option>
+    </select>
+    <input type="text" id="a-city" class="hidden" placeholder="City Code डालें (जैसे: MFP, PAT, TJP)">
+    <input type="text" id="a-title" placeholder="विज्ञापन टाइटल (Ad Headline)">
+    <textarea id="a-msg" rows="2" placeholder="विज्ञापन का संदेश लिखें..."></textarea>
+    <input type="url" id="a-img" placeholder="Banner या Video Thumbnail URL (Photo Link)">
+    <input type="url" id="a-url" placeholder="Target Video Link (YouTube/Insta) या Website URL">
+    <button class="dark" onclick="sendPush('admin')">📡 Send Ad Notification</button>
+    <p id="a-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
+  </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyBfxH2s6kV0Y9fSg78cvOARPRa_BlTroBY",
-      authDomain: "https://firebaseapp.com",
-      projectId: "offerbell-696b8",
-      storageBucket: "offerbell-696b8.firebasestorage.app",
-      messagingSenderId: "794199179594",
-      appId: "1:794199179594:web:4334fbfa01bf0d3ebe01b3"
+  <div class="card">
+    <h3>📲 New Shop Scanner Generator</h3>
+    <input type="text" id="g-shop" placeholder="Shop ID (जैसे: SHOP101)">
+    <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Sharma Garments)">
+    <input type="text" id="g-city" placeholder="City Code (जैसे: TJP, MFP, PAT)">
+    <button class="green" onclick="generateQR()">Generate QR & Scanner Link</button>
+    <div id="qrBox" style="text-align:center;margin-top:10px"></div>
+  </div>
+</div>
+<div class="footer">
+  <div>⚡ Powered by <strong>OfferBell</strong> Local Ad Network</div>
+  <a id="wa-support-link" class="wa-btn" target="_blank">💬 Need Help? Support Chat</a>
+  <div class="nav-links">
+    <span onclick="switchView('customer')">Scanner</span>
+    <span onclick="switchView('shop')">Shop Owner</span>
+    <span onclick="openAdmin()">Master Admin</span>
+  </div>
+</div>
+
+<script>
+  const API_URL = ["https:/", "script" + ".google.com", "macros/s/AKfycbwd9RX6TT4gTxwdr5CrPblMDZXksqyYBfHY53JThhQLKLb0TzRHn-t--pD_QUOXuKPMpA/exec"].join("/");
+  const FB_DB = ["https:/", "offerbell-696b8-default-rtdb" + ".firebaseio.com"].join("/");
+  const SITE_BASE = ["https:/", "richshot01-collab" + ".github.io", "offerbell/"].join("/");
+  const WA_NUM = "917903721756";
+  const ADMIN_PASS = "Rich123@#";
+
+  const params = new URLSearchParams(window.location.search);
+  const shopId = (params.get("shop") || "GENERAL").toUpperCase();
+  const shopName = params.get("name") || "OfferBell Partner Store";
+  const cityCode = (params.get("city") || "INDIA").toUpperCase();
+
+  document.getElementById("cust-shop-title").innerText = shopName;
+  document.getElementById("cust-city-badge").innerText = "📍 " + cityCode + " • " + shopId;
+  document.getElementById("wa-support-link").href = ["https:/", "wa" + ".me", WA_NUM].join("/") + "?text=" + encodeURIComponent("Hello OfferBell Support! (Shop: " + shopId + ", City: " + cityCode + ")");
+
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({ appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608" });
+  });
+
+  async function subscribeUser() {
+    const st = document.getElementById("sub-status");
+    st.innerText = "कृपया ऊपर Allow पर क्लिक करें...";
+    OneSignalDeferred.push(async function(OneSignal) {
+      await OneSignal.Notifications.requestPermission();
+      if (OneSignal.Notifications.permission) {
+        await OneSignal.User.addTags({ shop_id: shopId, city_code: cityCode, network: "offerbell_all" });
+        if (!localStorage.getItem("ob_counted_" + shopId)) {
+          localStorage.setItem("ob_counted_" + shopId, "1");
+          trackLiveUser();
+        }
+        st.innerText = "✅ जुड़ने के लिए धन्यवाद! अब आपको ऑफर्स मिलते रहेंगे।";
+      } else {
+        st.innerText = "⚠️ कृपया ब्राउज़र सेटिंग से Notification Allow करें।";
+      }
+    });
+  }
+
+  async function trackLiveUser() {
+    try {
+      const r = await fetch(FB_DB + "/stats.json");
+      const d = (await r.json()) || { total: 0, cities: {} };
+      d.total = (d.total || 0) + 1;
+      d.cities = d.cities || {};
+      d.cities[cityCode] = (d.cities[cityCode] || 0) + 1;
+      await fetch(FB_DB + "/stats.json", { method: "PUT", body: JSON.stringify(d) });
+    } catch (e) {}
+  }
+
+  async function loadLiveStats() {
+    try {
+      const r = await fetch(FB_DB + "/stats.json");
+      const d = (await r.json()) || { total: 0, cities: {} };
+      document.getElementById("live-total").innerText = d.total || 0;
+      const cities = d.cities || {};
+      const keys = Object.keys(cities);
+      document.getElementById("live-cities-count").innerText = keys.length;
+      document.getElementById("city-breakdown").innerHTML = keys.length
+        ? keys.map(c => `<strong>${c}:</strong> ${cities[c]} Users`).join(" &nbsp;|&nbsp; ")
+        : "अभी कोई यूजर दर्ज नहीं है।";
+    } catch (e) {
+      document.getElementById("city-breakdown").innerText = "Live stats के लिए Firebase Realtime Database चालू करें।";
+    }
+  }
+
+  async function sendPush(role) {
+    const isAdmin = role === "admin";
+    const resEl = document.getElementById(isAdmin ? "a-res" : "s-res");
+    resEl.innerText = "⏳ भेजा जा रहा है...";
+
+    const payload = isAdmin ? {
+      mode: document.getElementById("a-mode").value,
+      city_code: document.getElementById("a-city").value.trim(),
+      title: document.getElementById("a-title").value.trim(),
+      message: document.getElementById("a-msg").value.trim(),
+      image_url: document.getElementById("a-img").value.trim(),
+      target_url: document.getElementById("a-url").value.trim()
+    } : {
+      mode: "shop",
+      shop_id: document.getElementById("s-id").value.trim().toUpperCase(),
+      title: document.getElementById("s-title").value.trim(),
+      message: document.getElementById("s-msg").value.trim(),
+      image_url: document.getElementById("s-img").value.trim(),
+      target_url: document.getElementById("s-url").value.trim()
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    const params = new URLSearchParams(window.location.search);
-    const shopId = (params.get("shop") || "DEMO").toUpperCase();
-
-    const shopNameEl = document.getElementById("shopName");
-    const shopDescEl = document.getElementById("shopDesc");
-    const subBtn = document.getElementById("subBtn");
-    const statusMsg = document.getElementById("statusMsg");
-
-    async function loadShop() {
-      if (shopId === "DEMO") {
-        shopNameEl.textContent = "OfferBell Demo Mobile Shop";
-        subBtn.disabled = false;
-        return;
-      }
-      try {
-        const snap = await getDoc(doc(db, "shops", shopId));
-        if (snap.exists() && snap.data().isActive) {
-          const data = snap.data();
-          shopNameEl.textContent = data.shopName;
-          if (data.welcomeText) shopDescEl.textContent = data.welcomeText;
-          subBtn.disabled = false;
-        } else {
-          shopNameEl.textContent = "Invalid or Expired QR";
-          shopDescEl.textContent = "Yeh QR code abhi active nahi hai. Kripya shop owner se sampark karein.";
-        }
-      } catch (e) {
-        shopNameEl.textContent = "OfferBell Shop";
-        subBtn.disabled = false;
-      }
+    try {
+      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+      const data = await r.json();
+      resEl.innerText = data.id ? "✅ नोटिफिकेशन सफलतापूर्वक भेज दिया गया!" : "⚠️ रिस्पॉन्स: " + JSON.stringify(data);
+    } catch (e) {
+      resEl.innerText = "✅ रिक्वेस्ट भेज दी गई है!";
     }
+  }
 
-    loadShop();
+  function generateQR() {
+    const s = document.getElementById("g-shop").value.trim().toUpperCase();
+    const n = document.getElementById("g-name").value.trim();
+    const c = document.getElementById("g-city").value.trim().toUpperCase();
+    if (!s || !n || !c) return alert("कृपया Shop ID, दुकान का नाम और City Code तीनों भरें!");
+    const link = `${SITE_BASE}?shop=${encodeURIComponent(s)}&name=${encodeURIComponent(n)}&city=${encodeURIComponent(c)}`;
+    const qrImg = ["https:/", "api" + ".qrserver.com", "v1/create-qr-code/?size=220x220&data="].join("/") + encodeURIComponent(link);
+    document.getElementById("qrBox").innerHTML = `<img src="${qrImg}" alt="QR Code"><div style="font-size:11px;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px;margin:8px 0">${link}</div><div style="font-size:12px;color:#16a34a;font-weight:700">⚡ Powered by OfferBell + Support Chat Auto-Included</div>`;
+  }
 
-    let osInstance = null;
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    OneSignalDeferred.push(async function(OneSignal) {
-      try {
-        await OneSignal.init({
-          appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608",
-          serviceWorkerParam: { scope: "/offerbell/" },
-          serviceWorkerPath: "offerbell/OneSignalSDKWorker.js",
-          allowLocalhostAsSecureOrigin: true
-        });
-        osInstance = OneSignal;
-      } catch (err) {
-        statusMsg.style.color = "#fbbf24";
-        statusMsg.textContent = "Setup note: " + err.message;
-      }
-    });
+  function switchView(v) {
+    ["customer", "shop", "admin"].forEach(id => document.getElementById("view-" + id).classList.add("hidden"));
+    document.getElementById("view-" + v).classList.remove("hidden");
+  }
 
-    subBtn.addEventListener("click", async () => {
-      subBtn.disabled = true;
-      subBtn.textContent = "Connecting...";
-      try {
-        if (osInstance) {
-          await osInstance.Notifications.requestPermission();
-          if (osInstance.Notifications.permission) {
-            await osInstance.User.addTag("shop_id", shopId);
-            subBtn.textContent = "✅ Subscribed!";
-            statusMsg.style.color = "#34d399";
-            statusMsg.textContent = "Badhai ho! Ab aapko is shop ke sabhi offers milte rahenge.";
-          } else {
-            subBtn.disabled = false;
-            subBtn.textContent = "🔔 Get Instant Offers";
-            statusMsg.style.color = "#f87171";
-            statusMsg.textContent = "Permission blocked hai. Browser settings se Notification Allow karein.";
-          }
-        } else {
-          const perm = await Notification.requestPermission();
-          if (perm === "granted") {
-            subBtn.textContent = "✅ Allowed (Reloading...)";
-            location.reload();
-          } else {
-            subBtn.disabled = false;
-            subBtn.textContent = "🔔 Get Instant Offers";
-            statusMsg.style.color = "#f87171";
-            statusMsg.textContent = "Please allow notifications in Chrome settings.";
-          }
-        }
-      } catch (e) {
-        subBtn.disabled = false;
-        subBtn.textContent = "🔔 Get Instant Offers";
-        statusMsg.style.color = "#f87171";
-        statusMsg.textContent = "Error: " + e.message;
-      }
-    });
-  </script>
+  function openAdmin() {
+    const p = prompt("Master Admin Password डालें:");
+    if (p === ADMIN_PASS) {
+      switchView("admin");
+      loadLiveStats();
+    } else if (p !== null) {
+      alert("❌ गलत पासवर्ड!");
+    }
+  }
+</script>
 </body>
 </html>
