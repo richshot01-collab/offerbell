@@ -56,7 +56,7 @@
   <label class="file-btn">📷 गैलरी से बैनर फोटो चुनें (Optional)<input type="file" accept="image/*" class="hidden" onchange="uploadImg(this, 's-img', 's-up-st')"></label>
   <div id="s-up-st" style="font-size:12px;color:#16a34a;margin-bottom:6px"></div>
   <input type="url" id="s-img" placeholder="या बैनर फोटो लिंक पेस्ट करें (Optional)">
-  <input type="url" id="s-url" placeholder="WhatsApp या ऑफर लिंक (Optional)">
+  <input type="text" id="s-url" placeholder="अपना 10-अंकों का WhatsApp नंबर या ऑफर लिंक डालें">
   <button onclick="sendPush('shop')">🚀 Send Offer to My Customers</button>
   <p id="s-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
   <div id="s-renew-box" class="renew-box hidden"></div>
@@ -78,13 +78,13 @@
       <option value="all">सभी शहरों के Users को भेजें (All Network)</option>
       <option value="city">किसी खास City Code को भेजें</option>
     </select>
-    <input type="text" id="a-city" class="hidden" placeholder="City Code डालें (जैसे: TAJ, MFP, PAT)">
+    <input type="text" id="a-city" class="hidden" placeholder="City Code डालें (जैसे: TAJ1, MFP1)">
     <input type="text" id="a-title" placeholder="विज्ञापन टाइटल (Ad Headline)">
     <textarea id="a-msg" rows="2" placeholder="विज्ञापन का संदेश लिखें..."></textarea>
     <label class="file-btn">📷 गैलरी से Ad बैनर चुनें (Optional)<input type="file" accept="image/*" class="hidden" onchange="uploadImg(this, 'a-img', 'a-up-st')"></label>
     <div id="a-up-st" style="font-size:12px;color:#16a34a;margin-bottom:6px"></div>
     <input type="url" id="a-img" placeholder="या Banner / Video Thumbnail URL डालें">
-    <input type="url" id="a-url" placeholder="Target Video Link (YouTube/Insta) या Website URL">
+    <input type="text" id="a-url" placeholder="WhatsApp नंबर या Video/Website लिंक डालें">
     <button class="dark" onclick="sendPush('admin')">📡 Send Ad Notification</button>
     <p id="a-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
   </div>
@@ -93,7 +93,7 @@
     <h3>📲 New Shop & Standee Generator</h3>
     <input type="text" id="g-shop" placeholder="Shop ID (जैसे: SHOP101)">
     <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Gadget World)">
-    <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ, MFP, PAT)">
+    <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ1, MFP1)">
     <input type="number" id="g-pin" placeholder="Shop PIN सेट करें (जैसे: 1234)">
     <select id="g-days">
       <option value="7">7 Days Free Trial</option>
@@ -125,6 +125,7 @@
   const API_URL = ["https:/","script" + ".google.com","macros/s/AKfycbwd9RX6TT4gTxwdr5CrPblMDZXksqyYBfHY53JThhQLKLb0TzRHn-t--pD_QUOXuKPMpA/exec"].join("/");
   const FB_DB = ["https:/","offerbell-696b8-default-rtdb" + ".firebaseio.com"].join("/");
   const SITE_BASE = ["https:/","richshot01-collab" + ".github.io","offerbell/"].join("/");
+  const IMGBB_KEY = "b55a5a9b76e29e23ccc2e6e0e55995ac";
   const WA_NUM = "917903721756";
   const ADMIN_PASS = "Rich123@#";
 
@@ -245,13 +246,26 @@
     const fd = new FormData();
     fd.append("image", file);
     try {
-      const r = await fetch(["https:/","api" + ".imgbb.com","1/upload?key=6d207e02198a847aa98d0a2a901485a5"].join("/"), { method: "POST", body: fd });
+      const r = await fetch(["https:/","api" + ".imgbb.com","1/upload?key=" + IMGBB_KEY].join("/"), { method: "POST", body: fd });
       const res = await r.json();
       if (res.data && res.data.url) {
         document.getElementById(targetId).value = res.data.url;
         st.innerText = "✅ फोटो तैयार है!";
       } else { st.innerText = "⚠️ अपलोड विफल, कृपया लिंक पेस्ट करें।"; }
     } catch (e) { st.innerText = "⚠️ नेटवर्क एरर, कृपया लिंक पेस्ट करें।"; }
+  }
+
+  function formatTargetUrl(raw, title) {
+    const val = (raw || "").trim();
+    if (!val) return "";
+    const digits = val.replace(/\D/g, "");
+    if (/^[6-9]\d{9}$/.test(digits)) {
+      return ["https:/","wa" + ".me","91" + digits].join("/") + "?text=" + encodeURIComponent("Hello! मैंने OfferBell पर आपका यह ऑफर देखा: " + (title || "Special Offer"));
+    }
+    if (/^91[6-9]\d{9}$/.test(digits) && !val.includes("/")) {
+      return ["https:/","wa" + ".me",digits].join("/") + "?text=" + encodeURIComponent("Hello! मैंने OfferBell पर आपका यह ऑफर देखा: " + (title || "Special Offer"));
+    }
+    return val.startsWith("http") ? val : "https://" + val;
   }
   async function sendPush(role) {
     const isAdmin = role === "admin";
@@ -291,20 +305,24 @@
       shopMeta = { sid: sid, todayStr: todayStr, nextCount: sentToday + 1 };
     }
 
+    const rawTitle = document.getElementById(isAdmin ? "a-title" : "s-title").value.trim();
+    const rawUrl = document.getElementById(isAdmin ? "a-url" : "s-url").value.trim();
+    const finalUrl = formatTargetUrl(rawUrl, rawTitle);
+
     const payload = isAdmin ? {
       mode: document.getElementById("a-mode").value,
       city_code: document.getElementById("a-city").value.trim(),
-      title: document.getElementById("a-title").value.trim(),
+      title: rawTitle,
       message: document.getElementById("a-msg").value.trim(),
       image_url: document.getElementById("a-img").value.trim(),
-      target_url: document.getElementById("a-url").value.trim()
+      target_url: finalUrl
     } : {
       mode: "shop",
       shop_id: shopMeta.sid,
-      title: document.getElementById("s-title").value.trim(),
+      title: rawTitle,
       message: document.getElementById("s-msg").value.trim(),
       image_url: document.getElementById("s-img").value.trim(),
-      target_url: document.getElementById("s-url").value.trim()
+      target_url: finalUrl
     };
 
     try {
