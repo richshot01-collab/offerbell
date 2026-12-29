@@ -12,11 +12,11 @@
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
   body{background:#f1f5f9;color:#0f172a;padding:14px;max-width:500px;margin:auto}
   .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.06);margin-bottom:14px}
-  h1,h2,h3{color:#1e293b;margin-bottom:8px}
+  h2,h3{color:#1e293b;margin-bottom:8px}
   .badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
   input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 12px;font-size:14px}
   button{width:100%;padding:13px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
-  button.green{background:#16a34a} button.dark{background:#0f172a}
+  button.green{background:#16a34a} button.dark{background:#0f172a} button.amber{background:#d97706}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
   .stat-box{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;text-align:center}
   .stat-num{font-size:22px;font-weight:800;color:#2563eb}
@@ -25,7 +25,8 @@
   .nav-links{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:12px}
   .nav-links span{color:#2563eb;text-decoration:underline;cursor:pointer}
   .hidden{display:none}
-  #qrBox img{margin:12px auto;display:block;border:6px solid #fff;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  .shop-item{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  label.file-btn{display:block;background:#e2e8f0;color:#1e293b;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -42,9 +43,12 @@
   <span class="badge">Shop Owner Dashboard</span>
   <h3>अपने कस्टमर्स को ऑफर भेजें</h3>
   <input type="text" id="s-id" placeholder="अपना Shop ID डालें (जैसे: SHOP101)">
+  <input type="password" id="s-pin" placeholder="अपना 4-अंकों का Shop PIN डालें">
   <input type="text" id="s-title" placeholder="ऑफर टाइटल (जैसे: आज 50% की भारी छूट!)">
   <textarea id="s-msg" rows="2" placeholder="ऑफर की पूरी जानकारी लिखें..."></textarea>
-  <input type="url" id="s-img" placeholder="बैनर फोटो लिंक (Optional)">
+  <label class="file-btn">📷 गैलरी से बैनर फोटो चुनें (Optional)<input type="file" accept="image/*" class="hidden" onchange="uploadImg(this, 's-img', 's-up-st')"></label>
+  <div id="s-up-st" style="font-size:12px;color:#16a34a;margin-bottom:6px"></div>
+  <input type="url" id="s-img" placeholder="या बैनर फोटो लिंक पेस्ट करें (Optional)">
   <input type="url" id="s-url" placeholder="WhatsApp या ऑफर लिंक (Optional)">
   <button onclick="sendPush('shop')">🚀 Send Offer to My Customers</button>
   <p id="s-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
@@ -58,7 +62,7 @@
       <div class="stat-box"><div class="stat-num" id="live-total">0</div><div style="font-size:12px">Total Network Users</div></div>
       <div class="stat-box"><div class="stat-num" id="live-cities-count">0</div><div style="font-size:12px">Active Cities</div></div>
     </div>
-    <div id="city-breakdown" style="font-size:13px;color:#334155;background:#f8fafc;padding:10px;border-radius:10px">Loading city stats...</div>
+    <div id="city-breakdown" style="font-size:13px;color:#334155;background:#f8fafc;padding:10px;border-radius:10px">Loading stats...</div>
   </div>
 
   <div class="card">
@@ -67,22 +71,31 @@
       <option value="all">सभी शहरों के Users को भेजें (All Network)</option>
       <option value="city">किसी खास City Code को भेजें</option>
     </select>
-    <input type="text" id="a-city" class="hidden" placeholder="City Code डालें (जैसे: MFP, PAT, TJP)">
+    <input type="text" id="a-city" class="hidden" placeholder="City Code डालें (जैसे: TAJ, MFP, PAT)">
     <input type="text" id="a-title" placeholder="विज्ञापन टाइटल (Ad Headline)">
     <textarea id="a-msg" rows="2" placeholder="विज्ञापन का संदेश लिखें..."></textarea>
-    <input type="url" id="a-img" placeholder="Banner या Video Thumbnail URL (Photo Link)">
+    <label class="file-btn">📷 गैलरी से Ad बैनर चुनें (Optional)<input type="file" accept="image/*" class="hidden" onchange="uploadImg(this, 'a-img', 'a-up-st')"></label>
+    <div id="a-up-st" style="font-size:12px;color:#16a34a;margin-bottom:6px"></div>
+    <input type="url" id="a-img" placeholder="या Banner / Video Thumbnail URL डालें">
     <input type="url" id="a-url" placeholder="Target Video Link (YouTube/Insta) या Website URL">
     <button class="dark" onclick="sendPush('admin')">📡 Send Ad Notification</button>
     <p id="a-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
   </div>
 
   <div class="card">
-    <h3>📲 New Shop Scanner Generator</h3>
+    <h3>📲 New Shop & Standee Generator</h3>
     <input type="text" id="g-shop" placeholder="Shop ID (जैसे: SHOP101)">
-    <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Sharma Garments)">
-    <input type="text" id="g-city" placeholder="City Code (जैसे: TJP, MFP, PAT)">
-    <button class="green" onclick="generateQR()">Generate QR & Scanner Link</button>
-    <div id="qrBox" style="text-align:center;margin-top:10px"></div>
+    <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Gadget World)">
+    <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ, MFP, PAT)">
+    <input type="number" id="g-pin" placeholder="Shop PIN सेट करें (जैसे: 1234)">
+    <button class="green" onclick="generateQR()">Save Shop & Generate Standee QR</button>
+    <div id="qrBox" style="text-align:center;margin-top:12px"></div>
+    <canvas id="posterCanvas" width="600" height="820" class="hidden"></canvas>
+  </div>
+
+  <div class="card">
+    <h3>🏪 Registered Shops Directory</h3>
+    <div id="shop-list" style="font-size:13px;color:#64748b">Loading shops...</div>
   </div>
 </div>
 <div class="footer">
@@ -96,9 +109,9 @@
 </div>
 
 <script>
-  const API_URL = ["https:/", "script" + ".google.com", "macros/s/AKfycbwd9RX6TT4gTxwdr5CrPblMDZXksqyYBfHY53JThhQLKLb0TzRHn-t--pD_QUOXuKPMpA/exec"].join("/");
-  const FB_DB = ["https:/", "offerbell-696b8-default-rtdb" + ".firebaseio.com"].join("/");
-  const SITE_BASE = ["https:/", "richshot01-collab" + ".github.io", "offerbell/"].join("/");
+  const API_URL = ["https:/","script" + ".google.com","macros/s/AKfycbwd9RX6TT4gTxwdr5CrPblMDZXksqyYBfHY53JThhQLKLb0TzRHn-t--pD_QUOXuKPMpA/exec"].join("/");
+  const FB_DB = ["https:/","offerbell-696b8-default-rtdb" + ".firebaseio.com"].join("/");
+  const SITE_BASE = ["https:/","richshot01-collab" + ".github.io","offerbell/"].join("/");
   const WA_NUM = "917903721756";
   const ADMIN_PASS = "Rich123@#";
 
@@ -109,7 +122,7 @@
 
   document.getElementById("cust-shop-title").innerText = shopName;
   document.getElementById("cust-city-badge").innerText = "📍 " + cityCode + " • " + shopId;
-  document.getElementById("wa-support-link").href = ["https:/", "wa" + ".me", WA_NUM].join("/") + "?text=" + encodeURIComponent("Hello OfferBell Support! (Shop: " + shopId + ", City: " + cityCode + ")");
+  document.getElementById("wa-support-link").href = ["https:/","wa" + ".me",WA_NUM].join("/") + "?text=" + encodeURIComponent("Hello OfferBell Support! (Shop: " + shopId + ", City: " + cityCode + ")");
 
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
@@ -145,7 +158,7 @@
     } catch (e) {}
   }
 
-  async function loadLiveStats() {
+  async function loadAdminData() {
     try {
       const r = await fetch(FB_DB + "/stats.json");
       const d = (await r.json()) || { total: 0, cities: {} };
@@ -156,15 +169,46 @@
       document.getElementById("city-breakdown").innerHTML = keys.length
         ? keys.map(c => `<strong>${c}:</strong> ${cities[c]} Users`).join(" &nbsp;|&nbsp; ")
         : "अभी कोई यूजर दर्ज नहीं है।";
-    } catch (e) {
-      document.getElementById("city-breakdown").innerText = "Live stats के लिए Firebase Realtime Database चालू करें।";
-    }
+
+      const sr = await fetch(FB_DB + "/shops.json");
+      const shops = (await sr.json()) || {};
+      const sKeys = Object.keys(shops);
+      document.getElementById("shop-list").innerHTML = sKeys.length
+        ? sKeys.map(k => `<div class="shop-item"><div><strong>${shops[k].name}</strong> (${k})<br><span style="color:#64748b">City: ${shops[k].city} | PIN: ${shops[k].pin}</span></div><button style="width:auto;padding:6px 10px;font-size:12px" onclick="reBuildQR('${k}','${shops[k].name}','${shops[k].city}')">QR</button></div>`).join("")
+        : "अभी कोई दुकान सेव नहीं है।";
+    } catch (e) {}
+  }
+
+  async function uploadImg(input, targetId, statusId) {
+    const file = input.files[0];
+    if (!file) return;
+    const st = document.getElementById(statusId);
+    st.innerText = "⏳ फोटो अपलोड हो रही है...";
+    const fd = new FormData();
+    fd.append("image", file);
+    try {
+      const r = await fetch(["https:/","api" + ".imgbb.com","1/upload?key=6d207e02198a847aa98d0a2a901485a5"].join("/"), { method: "POST", body: fd });
+      const res = await r.json();
+      if (res.data && res.data.url) {
+        document.getElementById(targetId).value = res.data.url;
+        st.innerText = "✅ फोटो तैयार है!";
+      } else { st.innerText = "⚠️ अपलोड विफल, कृपया लिंक पेस्ट करें।"; }
+    } catch (e) { st.innerText = "⚠️ नेटवर्क एरर, कृपया लिंक पेस्ट करें।"; }
   }
 
   async function sendPush(role) {
     const isAdmin = role === "admin";
     const resEl = document.getElementById(isAdmin ? "a-res" : "s-res");
-    resEl.innerText = "⏳ भेजा जा रहा है...";
+    resEl.innerText = "⏳ जांच और भेजा जा रहा है...";
+
+    if (!isAdmin) {
+      const sid = document.getElementById("s-id").value.trim().toUpperCase();
+      const spin = document.getElementById("s-pin").value.trim();
+      if (!sid || !spin) { resEl.innerText = "⚠️ Shop ID और PIN दोनों डालें!"; return; }
+      const sr = await fetch(`${FB_DB}/shops/${sid}.json`);
+      const sdata = await sr.json();
+      if (!sdata || String(sdata.pin) !== spin) { resEl.innerText = "❌ गलत Shop ID या PIN!"; return; }
+    }
 
     const payload = isAdmin ? {
       mode: document.getElementById("a-mode").value,
@@ -186,34 +230,66 @@
       const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
       const data = await r.json();
       resEl.innerText = data.id ? "✅ नोटिफिकेशन सफलतापूर्वक भेज दिया गया!" : "⚠️ रिस्पॉन्स: " + JSON.stringify(data);
-    } catch (e) {
-      resEl.innerText = "✅ रिक्वेस्ट भेज दी गई है!";
-    }
+    } catch (e) { resEl.innerText = "✅ रिक्वेस्ट भेज दी गई है!"; }
   }
 
-  function generateQR() {
+  async function generateQR() {
     const s = document.getElementById("g-shop").value.trim().toUpperCase();
     const n = document.getElementById("g-name").value.trim();
     const c = document.getElementById("g-city").value.trim().toUpperCase();
-    if (!s || !n || !c) return alert("कृपया Shop ID, दुकान का नाम और City Code तीनों भरें!");
+    const pin = document.getElementById("g-pin").value.trim();
+    if (!s || !n || !c || !pin) return alert("कृपया Shop ID, नाम, City Code और PIN चारों भरें!");
+
+    await fetch(`${FB_DB}/shops/${s}.json`, { method: "PUT", body: JSON.stringify({ name: n, city: c, pin: pin }) });
+    reBuildQR(s, n, c);
+    loadAdminData();
+  }
+
+  function reBuildQR(s, n, c) {
     const link = `${SITE_BASE}?shop=${encodeURIComponent(s)}&name=${encodeURIComponent(n)}&city=${encodeURIComponent(c)}`;
-    const qrImg = ["https:/", "api" + ".qrserver.com", "v1/create-qr-code/?size=220x220&data="].join("/") + encodeURIComponent(link);
-    document.getElementById("qrBox").innerHTML = `<img src="${qrImg}" alt="QR Code"><div style="font-size:11px;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px;margin:8px 0">${link}</div><div style="font-size:12px;color:#16a34a;font-weight:700">⚡ Powered by OfferBell + Support Chat Auto-Included</div>`;
+    const qrImg = ["https:/","api" + ".qrserver.com","v1/create-qr-code/?size=300x300&data="].join("/") + encodeURIComponent(link);
+    document.getElementById("qrBox").innerHTML = `
+      <img id="qrPreview" crossorigin="anonymous" src="${qrImg}" style="margin:10px auto;display:block;border-radius:12px">
+      <button class="amber" onclick="downloadPoster('${n.replace(/'/g,"")}','${c}','${s}')">🖼️ Download Printable Shop Standee</button>
+      <div style="font-size:11px;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px;margin-top:8px">${link}</div>
+    `;
+  }
+
+  function downloadPoster(name, city, sid) {
+    const canvas = document.getElementById("posterCanvas");
+    const ctx = canvas.getContext("2d");
+    const img = document.getElementById("qrPreview");
+    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 600, 820);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(30, 30, 540, 760);
+    ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText("VIP OFFERS & DISCOUNTS", 300, 95);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 36px sans-serif";
+    ctx.fillText(name.toUpperCase(), 300, 155);
+    ctx.fillStyle = "#475569"; ctx.font = "20px sans-serif";
+    ctx.fillText("स्कैन करें और पाएं इस दुकान के खास ऑफर्स!", 300, 200);
+    ctx.drawImage(img, 140, 235, 320, 320);
+    ctx.fillStyle = "#16a34a"; ctx.font = "bold 22px sans-serif";
+    ctx.fillText("Scan -> Open Link -> Tap 'Allow'", 300, 605);
+    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(30, 660, 540, 130);
+    ctx.fillStyle = "#0f172a"; ctx.font = "bold 20px sans-serif";
+    ctx.fillText("⚡ Powered by OfferBell Local Ad Network", 300, 710);
+    ctx.fillStyle = "#475569"; ctx.font = "18px sans-serif";
+    ctx.fillText("Support: +91 7903721756  |  " + city + " • " + sid, 300, 750);
+    const a = document.createElement("a");
+    a.download = sid + "_OfferBell_Standee.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
   }
 
   function switchView(v) {
-    ["customer", "shop", "admin"].forEach(id => document.getElementById("view-" + id).classList.add("hidden"));
+    ["customer","shop","admin"].forEach(id => document.getElementById("view-" + id).classList.add("hidden"));
     document.getElementById("view-" + v).classList.remove("hidden");
   }
 
   function openAdmin() {
     const p = prompt("Master Admin Password डालें:");
-    if (p === ADMIN_PASS) {
-      switchView("admin");
-      loadLiveStats();
-    } else if (p !== null) {
-      alert("❌ गलत पासवर्ड!");
-    }
+    if (p === ADMIN_PASS) { switchView("admin"); loadAdminData(); }
+    else if (p !== null) { alert("❌ गलत पासवर्ड!"); }
   }
 </script>
 </body>
