@@ -112,12 +112,11 @@
 </div>
 
 <div class="footer">
-  <div>⚡ Powered by <strong>OfferBell</strong> Local Ad Network</div>
+  <div onclick="secretTap()" style="cursor:pointer;user-select:none">⚡ Powered by <strong>OfferBell</strong> Local Ad Network</div>
   <a id="wa-support-link" class="wa-btn" target="_blank">💬 Need Help? Support Chat</a>
   <div class="nav-links">
     <span onclick="switchView('customer')">Scanner</span>
     <span onclick="switchView('shop')">Shop Owner</span>
-    <span onclick="openAdmin()">Master Admin</span>
   </div>
 </div>
 
@@ -363,11 +362,21 @@
     document.getElementById("view-" + v).classList.remove("hidden");
   }
 
+  let tapCount = 0, tapTimer;
+  function secretTap() {
+    tapCount++;
+    clearTimeout(tapTimer);
+    if (tapCount >= 5) { tapCount = 0; openAdmin(); }
+    else { tapTimer = setTimeout(() => { tapCount = 0; }, 2000); }
+  }
+
   function openAdmin() {
     const p = prompt("Master Admin Password डालें:");
     if (p === ADMIN_PASS) { switchView("admin"); loadAdminData(); }
     else if (p !== null) { alert("❌ गलत पासवर्ड!"); }
   }
+
+  if (params.get("admin") === "1") { setTimeout(openAdmin, 400); }
 </script>
 </body>
 </html>
