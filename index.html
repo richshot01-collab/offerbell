@@ -48,6 +48,7 @@
 <div id="view-shop" class="card hidden">
   <span class="badge">Shop Owner Dashboard</span>
   <h3>अपने कस्टमर्स को ऑफर भेजें</h3>
+  <p style="font-size:12px;color:#64748b;margin-bottom:8px">नोट: ग्राहकों को स्पैम से बचाने के लिए प्रतिदिन अधिकतम <strong>2 ऑफर्स</strong> भेजे जा सकते हैं।</p>
   <input type="text" id="s-id" placeholder="अपना Shop ID डालें (जैसे: SHOP101)">
   <input type="password" id="s-pin" placeholder="अपना 4-अंकों का Shop PIN डालें">
   <input type="text" id="s-title" placeholder="ऑफर टाइटल (जैसे: आज 50% की भारी छूट!)">
@@ -252,7 +253,6 @@
       } else { st.innerText = "⚠️ अपलोड विफल, कृपया लिंक पेस्ट करें।"; }
     } catch (e) { st.innerText = "⚠️ नेटवर्क एरर, कृपया लिंक पेस्ट करें।"; }
   }
-
   async function sendPush(role) {
     const isAdmin = role === "admin";
     const resEl = document.getElementById(isAdmin ? "a-res" : "s-res");
@@ -260,6 +260,7 @@
     if (!isAdmin) renewBox.classList.add("hidden");
     resEl.innerText = "⏳ जांच और भेजा जा रहा है...";
 
+    let shopMeta = null;
     if (!isAdmin) {
       const sid = document.getElementById("s-id").value.trim().toUpperCase();
       const spin = document.getElementById("s-pin").value.trim();
@@ -279,6 +280,15 @@
         renewBox.classList.remove("hidden");
         return;
       }
+
+      const todayStr = new Date().toLocaleDateString("en-CA");
+      const sentToday = (sdata.lastDate === todayStr) ? (sdata.todayCount || 0) : 0;
+      const DAILY_LIMIT = 2;
+      if (sentToday >= DAILY_LIMIT) {
+        resEl.innerText = `⚠️ आज की सीमा (${DAILY_LIMIT} ऑफर्स/दिन) पूरी हो गई है! ग्राहकों को स्पैम से बचाने के लिए अगला ऑफर कल भेजें।`;
+        return;
+      }
+      shopMeta = { sid: sid, todayStr: todayStr, nextCount: sentToday + 1 };
     }
 
     const payload = isAdmin ? {
@@ -290,7 +300,7 @@
       target_url: document.getElementById("a-url").value.trim()
     } : {
       mode: "shop",
-      shop_id: document.getElementById("s-id").value.trim().toUpperCase(),
+      shop_id: shopMeta.sid,
       title: document.getElementById("s-title").value.trim(),
       message: document.getElementById("s-msg").value.trim(),
       image_url: document.getElementById("s-img").value.trim(),
@@ -300,7 +310,15 @@
     try {
       const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
       const data = await r.json();
-      resEl.innerText = data.id ? "✅ नोटिफिकेशन सफलतापूर्वक भेज दिया गया!" : "⚠️ रिस्पॉन्स: " + JSON.stringify(data);
+      if (!isAdmin && shopMeta) {
+        await fetch(`${FB_DB}/shops/${shopMeta.sid}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ lastDate: shopMeta.todayStr, todayCount: shopMeta.nextCount })
+        });
+        resEl.innerText = data.id ? `✅ ऑफर भेज दिया गया! (आज का उपयोग: ${shopMeta.nextCount}/2)` : "⚠️ रिस्पॉन्स: " + JSON.stringify(data);
+      } else {
+        resEl.innerText = data.id ? "✅ नोटिफिकेशन सफलतापूर्वक भेज दिया गया!" : "⚠️ रिस्पॉन्स: " + JSON.stringify(data);
+      }
     } catch (e) { resEl.innerText = "✅ रिक्वेस्ट भेज दी गई है!"; }
   }
 
