@@ -16,7 +16,7 @@
   .badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
   input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 12px;font-size:14px}
   button{width:100%;padding:13px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
-  button.green{background:#16a34a} button.dark{background:#0f172a} button.amber{background:#d97706}
+  button.green{background:#16a34a} button.dark{background:#0f172a} button.amber{background:#d97706} button.red{background:#dc2626}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
   .stat-box{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;text-align:center}
   .stat-num{font-size:22px;font-weight:800;color:#2563eb}
@@ -25,7 +25,13 @@
   .nav-links{display:flex;justify-content:center;gap:14px;margin-top:14px;font-size:12px}
   .nav-links span{color:#2563eb;text-decoration:underline;cursor:pointer}
   .hidden{display:none}
-  .shop-item{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;display:flex;justify-content:space-between;align-items:center}
+  .shop-item{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-top:8px;font-size:13px}
+  .shop-actions{display:flex;gap:6px;margin-top:8px}
+  .shop-actions button{width:auto;padding:6px 10px;font-size:11px;margin-top:0}
+  .pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
+  .pill-ok{background:#dcfce7;color:#15803d}
+  .pill-exp{background:#fee2e2;color:#b91c1c}
+  .renew-box{background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px;margin-top:10px;text-align:center;color:#991b1b;font-size:13px}
   label.file-btn{display:block;background:#e2e8f0;color:#1e293b;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px}
 </style>
 </head>
@@ -52,8 +58,8 @@
   <input type="url" id="s-url" placeholder="WhatsApp या ऑफर लिंक (Optional)">
   <button onclick="sendPush('shop')">🚀 Send Offer to My Customers</button>
   <p id="s-res" style="margin-top:8px;font-size:13px;font-weight:600"></p>
+  <div id="s-renew-box" class="renew-box hidden"></div>
 </div>
-
 <div id="view-admin" class="hidden">
   <div class="card">
     <span class="badge" style="background:#fef3c7;color:#b45309">Master Admin Control</span>
@@ -88,16 +94,23 @@
     <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Gadget World)">
     <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ, MFP, PAT)">
     <input type="number" id="g-pin" placeholder="Shop PIN सेट करें (जैसे: 1234)">
+    <select id="g-days">
+      <option value="7">7 Days Free Trial</option>
+      <option value="30" selected>30 Days (1 Month Plan)</option>
+      <option value="90">90 Days (3 Months Plan)</option>
+      <option value="365">365 Days (1 Year Plan)</option>
+    </select>
     <button class="green" onclick="generateQR()">Save Shop & Generate Standee QR</button>
     <div id="qrBox" style="text-align:center;margin-top:12px"></div>
     <canvas id="posterCanvas" width="600" height="820" class="hidden"></canvas>
   </div>
 
   <div class="card">
-    <h3>🏪 Registered Shops Directory</h3>
+    <h3>🏪 Registered Shops & Subscriptions</h3>
     <div id="shop-list" style="font-size:13px;color:#64748b">Loading shops...</div>
   </div>
 </div>
+
 <div class="footer">
   <div>⚡ Powered by <strong>OfferBell</strong> Local Ad Network</div>
   <a id="wa-support-link" class="wa-btn" target="_blank">💬 Need Help? Support Chat</a>
@@ -158,6 +171,11 @@
     } catch (e) {}
   }
 
+  function formatDate(ms) {
+    if (!ms) return "Unlimited";
+    const d = new Date(ms);
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+  }
   async function loadAdminData() {
     try {
       const r = await fetch(FB_DB + "/stats.json");
@@ -173,10 +191,50 @@
       const sr = await fetch(FB_DB + "/shops.json");
       const shops = (await sr.json()) || {};
       const sKeys = Object.keys(shops);
+      const now = Date.now();
       document.getElementById("shop-list").innerHTML = sKeys.length
-        ? sKeys.map(k => `<div class="shop-item"><div><strong>${shops[k].name}</strong> (${k})<br><span style="color:#64748b">City: ${shops[k].city} | PIN: ${shops[k].pin}</span></div><button style="width:auto;padding:6px 10px;font-size:12px" onclick="reBuildQR('${k}','${shops[k].name}','${shops[k].city}')">QR</button></div>`).join("")
+        ? sKeys.map(k => {
+            const sh = shops[k];
+            const isBlocked = sh.blocked === true;
+            const isExp = sh.expiry && now > sh.expiry;
+            const statusHtml = isBlocked
+              ? `<span class="pill pill-exp">🚫 Blocked</span>`
+              : (isExp ? `<span class="pill pill-exp">⌛ Expired (${formatDate(sh.expiry)})</span>`
+                       : `<span class="pill pill-ok">✅ Active till ${formatDate(sh.expiry)}</span>`);
+            return `<div class="shop-item">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong>${sh.name} (${k})</strong>
+                ${statusHtml}
+              </div>
+              <div style="color:#64748b;margin-top:4px">City: ${sh.city} | PIN: ${sh.pin}</div>
+              <div class="shop-actions">
+                <button onclick="reBuildQR('${k}','${sh.name.replace(/'/g,"")}','${sh.city}')">QR</button>
+                <button class="green" onclick="renewShop('${k}', ${sh.expiry || 0})">+30d Renew</button>
+                <button class="${isBlocked ? 'amber' : 'red'}" onclick="toggleBlockShop('${k}', ${!isBlocked})">${isBlocked ? 'Unblock' : 'Block'}</button>
+              </div>
+            </div>`;
+          }).join("")
         : "अभी कोई दुकान सेव नहीं है।";
     } catch (e) {}
+  }
+
+  async function renewShop(sid, currentExp) {
+    const base = (currentExp && currentExp > Date.now()) ? currentExp : Date.now();
+    const newExp = base + (30 * 24 * 60 * 60 * 1000);
+    await fetch(`${FB_DB}/shops/${sid}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ expiry: newExp, blocked: false })
+    });
+    alert(`✅ ${sid} का प्लान +30 दिन बढ़ गया है! (नई वैलिडिटी: ${formatDate(newExp)})`);
+    loadAdminData();
+  }
+
+  async function toggleBlockShop(sid, blockState) {
+    await fetch(`${FB_DB}/shops/${sid}.json`, {
+      method: "PATCH",
+      body: JSON.stringify({ blocked: blockState })
+    });
+    loadAdminData();
   }
 
   async function uploadImg(input, targetId, statusId) {
@@ -199,6 +257,8 @@
   async function sendPush(role) {
     const isAdmin = role === "admin";
     const resEl = document.getElementById(isAdmin ? "a-res" : "s-res");
+    const renewBox = document.getElementById("s-renew-box");
+    if (!isAdmin) renewBox.classList.add("hidden");
     resEl.innerText = "⏳ जांच और भेजा जा रहा है...";
 
     if (!isAdmin) {
@@ -208,6 +268,18 @@
       const sr = await fetch(`${FB_DB}/shops/${sid}.json`);
       const sdata = await sr.json();
       if (!sdata || String(sdata.pin) !== spin) { resEl.innerText = "❌ गलत Shop ID या PIN!"; return; }
+
+      const isBlocked = sdata.blocked === true;
+      const isExpired = sdata.expiry && Date.now() > sdata.expiry;
+      if (isBlocked || isExpired) {
+        resEl.innerText = "";
+        const reason = isBlocked ? "आपका अकाउंट Admin द्वारा अस्थायी रूप से ब्लॉक किया गया है।" : `आपका OfferBell प्लान (${formatDate(sdata.expiry)}) समाप्त हो गया है।`;
+        const waMsg = encodeURIComponent(`Hello OfferBell Admin! कृपया मेरा Shop ID: ${sid} (${sdata.name}) का प्लान Renew / Activate कर दें।`);
+        const waUrl = ["https:/","wa" + ".me",WA_NUM].join("/") + "?text=" + waMsg;
+        renewBox.innerHTML = `<strong>⚠️ सेवा बंद है!</strong><br>${reason}<br><a class="wa-btn" href="${waUrl}" target="_blank">💬 WhatsApp पर प्लान Renew करें</a>`;
+        renewBox.classList.remove("hidden");
+        return;
+      }
     }
 
     const payload = isAdmin ? {
@@ -238,9 +310,14 @@
     const n = document.getElementById("g-name").value.trim();
     const c = document.getElementById("g-city").value.trim().toUpperCase();
     const pin = document.getElementById("g-pin").value.trim();
+    const days = parseInt(document.getElementById("g-days").value, 10) || 30;
     if (!s || !n || !c || !pin) return alert("कृपया Shop ID, नाम, City Code और PIN चारों भरें!");
 
-    await fetch(`${FB_DB}/shops/${s}.json`, { method: "PUT", body: JSON.stringify({ name: n, city: c, pin: pin }) });
+    const expiry = Date.now() + (days * 24 * 60 * 60 * 1000);
+    await fetch(`${FB_DB}/shops/${s}.json`, {
+      method: "PUT",
+      body: JSON.stringify({ name: n, city: c, pin: pin, expiry: expiry, blocked: false })
+    });
     reBuildQR(s, n, c);
     loadAdminData();
   }
