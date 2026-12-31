@@ -16,7 +16,7 @@
   .badge{display:inline-block;background:#eff6ff;color:#1d4ed8;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:8px}
   input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 12px;font-size:14px}
   button{width:100%;padding:13px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px}
-  button.green{background:#16a34a} button.dark{background:#0f172a} button.amber{background:#d97706} button.red{background:#dc2626}
+  button.green{background:#16a34a} button.dark{background:#0f172a} button.amber{background:#d97706} button.red{background:#dc2626} button.slate{background:#475569}
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
   .stat-box{background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:12px;text-align:center}
   .stat-num{font-size:22px;font-weight:800;color:#2563eb}
@@ -26,17 +26,20 @@
   .nav-links span{color:#2563eb;text-decoration:underline;cursor:pointer}
   .hidden{display:none}
   .shop-item{background:#f8fafc;border:1px solid #e2e8f0;padding:10px;border-radius:10px;margin-top:8px;font-size:13px}
-  .shop-actions{display:flex;gap:6px;margin-top:8px}
+  .shop-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
   .shop-actions button{width:auto;padding:6px 10px;font-size:11px;margin-top:0}
   .pill{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:700}
   .pill-ok{background:#dcfce7;color:#15803d}
+  .pill-warn{background:#fef3c7;color:#b45309}
   .pill-exp{background:#fee2e2;color:#b91c1c}
   .renew-box{background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:10px;margin-top:10px;text-align:center;color:#991b1b;font-size:13px}
+  .status-card{background:#f8fafc;border:1px solid #cbd5e1;padding:12px;border-radius:12px;margin-bottom:12px;font-size:13px}
+  .filter-row{display:flex;gap:6px;margin-bottom:10px}
+  .filter-row button{padding:7px;font-size:12px;margin-top:0}
   label.file-btn{display:block;background:#e2e8f0;color:#1e293b;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px}
 </style>
 </head>
 <body>
-
 <div id="view-customer" class="card" style="text-align:center">
   <span class="badge" id="cust-city-badge">OfferBell Verified Store</span>
   <h2 id="cust-shop-title">Welcome to Local Offers!</h2>
@@ -49,8 +52,12 @@
   <span class="badge">Shop Owner Dashboard</span>
   <h3>अपने कस्टमर्स को ऑफर भेजें</h3>
   <p style="font-size:12px;color:#64748b;margin-bottom:8px">नोट: ग्राहकों को स्पैम से बचाने के लिए प्रतिदिन अधिकतम <strong>2 ऑफर्स</strong> भेजे जा सकते हैं।</p>
-  <input type="text" id="s-id" placeholder="अपना Shop ID डालें (जैसे: SHOP101)">
-  <input type="password" id="s-pin" placeholder="अपना 4-अंकों का Shop PIN डालें">
+  <input type="text" id="s-id" placeholder="अपना Shop ID डालें (जैसे: TAJ1-8K4P)">
+  <div style="display:flex;gap:6px;align-items:center">
+    <input type="password" id="s-pin" placeholder="अपना 6-अंकों का Shop PIN डालें" style="margin-bottom:12px">
+    <button type="button" class="slate" style="width:auto;padding:11px 14px;margin-top:-6px;font-size:13px;white-space:nowrap" onclick="checkShopStatus()">📊 Status</button>
+  </div>
+  <div id="s-status-card" class="status-card hidden"></div>
   <input type="text" id="s-title" placeholder="ऑफर टाइटल (जैसे: आज 50% की भारी छूट!)">
   <textarea id="s-msg" rows="2" placeholder="ऑफर की पूरी जानकारी लिखें..."></textarea>
   <label class="file-btn">📷 गैलरी से बैनर फोटो चुनें (Optional)<input type="file" accept="image/*" class="hidden" onchange="uploadImg(this, 's-img', 's-up-st')"></label>
@@ -91,10 +98,13 @@
 
   <div class="card">
     <h3>📲 New Shop & Standee Generator</h3>
-    <input type="text" id="g-shop" placeholder="Shop ID (जैसे: SHOP101)">
     <input type="text" id="g-name" placeholder="दुकान का नाम (जैसे: Gadget World)">
-    <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ1, MFP1)">
-    <input type="number" id="g-pin" placeholder="Shop PIN सेट करें (जैसे: 1234)">
+    <input type="text" id="g-city" placeholder="City Code (जैसे: TAJ1, MFP1)" oninput="autoGenCredentials()">
+    <div style="display:flex;gap:6px;align-items:center">
+      <input type="text" id="g-shop" placeholder="Auto Shop ID" readonly style="background:#f1f5f9;font-weight:700">
+      <input type="text" id="g-pin" placeholder="Auto 6-Digit PIN" readonly style="background:#f1f5f9;font-weight:700">
+      <button type="button" class="dark" style="width:auto;padding:11px 14px;margin-top:-6px" onclick="autoGenCredentials()">🔄</button>
+    </div>
     <select id="g-days">
       <option value="7">7 Days Free Trial</option>
       <option value="30" selected>30 Days (1 Month Plan)</option>
@@ -108,6 +118,12 @@
 
   <div class="card">
     <h3>🏪 Registered Shops & Subscriptions</h3>
+    <input type="text" id="shop-search" placeholder="🔍 दुकान का नाम, Shop ID या City खोजें..." oninput="renderShopList()">
+    <div class="filter-row">
+      <button id="flt-all" class="dark" onclick="setShopFilter('all')">All (<span id="cnt-all">0</span>)</button>
+      <button id="flt-active" class="slate" onclick="setShopFilter('active')">🟢 Active (<span id="cnt-act">0</span>)</button>
+      <button id="flt-exp" class="slate" onclick="setShopFilter('exp')">🔴 Expired (<span id="cnt-exp">0</span>)</button>
+    </div>
     <div id="shop-list" style="font-size:13px;color:#64748b">Loading shops...</div>
   </div>
 </div>
@@ -120,14 +136,16 @@
     <span onclick="switchView('shop')">Shop Owner</span>
   </div>
 </div>
-
 <script>
   const API_URL = ["https:/","script" + ".google.com","macros/s/AKfycbwd9RX6TT4gTxwdr5CrPblMDZXksqyYBfHY53JThhQLKLb0TzRHn-t--pD_QUOXuKPMpA/exec"].join("/");
   const FB_DB = ["https:/","offerbell-696b8-default-rtdb" + ".firebaseio.com"].join("/");
-  const SITE_BASE = ["https:/","richshot01-collab" + ".github.io","offerbell/"].join("/");
+  const SITE_BASE = "https://offerbell.in";
   const IMGBB_KEY = "b55a5a9b76e29e23ccc2e6e0e55995ac";
   const WA_NUM = "917903721756";
   const ADMIN_PASS = "Rich123@#";
+
+  let cachedShops = {};
+  let currentShopFilter = "all";
 
   const params = new URLSearchParams(window.location.search);
   const shopId = (params.get("shop") || "GENERAL").toUpperCase();
@@ -169,6 +187,15 @@
       d.cities = d.cities || {};
       d.cities[cityCode] = (d.cities[cityCode] || 0) + 1;
       await fetch(FB_DB + "/stats.json", { method: "PUT", body: JSON.stringify(d) });
+
+      if (shopId && shopId !== "GENERAL") {
+        const sr = await fetch(`${FB_DB}/shops/${shopId}/subscribers.json`);
+        const curSub = (await sr.json()) || 0;
+        await fetch(`${FB_DB}/shops/${shopId}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ subscribers: Number(curSub) + 1 })
+        });
+      }
     } catch (e) {}
   }
 
@@ -177,6 +204,130 @@
     const d = new Date(ms);
     return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
   }
+
+  function renderShopStatusCard(sid, sdata) {
+    const card = document.getElementById("s-status-card");
+    const subs = sdata.subscribers || 0;
+    const now = Date.now();
+    const isBlocked = sdata.blocked === true;
+    const isExp = sdata.expiry && now > sdata.expiry;
+    const daysLeft = sdata.expiry ? Math.ceil((sdata.expiry - now) / (1000 * 60 * 60 * 24)) : 999;
+
+    const waMsg = encodeURIComponent(`नमस्ते OfferBell Admin, मुझे अपनी दुकान का सब्सक्रिप्शन प्लान रिन्यू (Recharge) कराना है।\n🏪 दुकान का नाम: ${sdata.name}\n🆔 Shop ID: ${sid}\nकृपया पेमेंट के लिए QR कोड या UPI डिटेल्स भेजें।`);
+    const waUrl = ["https:/","wa" + ".me",WA_NUM].join("/") + "?text=" + waMsg;
+
+    let planBadge = `<span class="pill pill-ok">🟢 Active (${formatDate(sdata.expiry)} तक)</span>`;
+    let warnHtml = "";
+    if (isBlocked) {
+      planBadge = `<span class="pill pill-exp">🚫 Blocked</span>`;
+    } else if (isExp) {
+      planBadge = `<span class="pill pill-exp">🔴 Expired (${formatDate(sdata.expiry)})</span>`;
+    } else if (daysLeft <= 3) {
+      planBadge = `<span class="pill pill-warn">🟡 ${daysLeft} दिन शेष (${formatDate(sdata.expiry)})</span>`;
+      warnHtml = `<div style="color:#b45309;font-size:12px;margin-top:6px">⚠️ आपका रिचार्ज जल्द समाप्त होने वाला है।</div>`;
+    }
+
+    card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong>🏪 ${sdata.name}</strong> ${planBadge}
+      </div>
+      <div style="font-size:14px;color:#1e293b;margin:4px 0">👥 कुल जुड़े ग्राहक: <strong style="color:#2563eb;font-size:16px">${subs}</strong></div>
+      ${warnHtml}
+      <div style="text-align:center;margin-top:6px">
+        <a class="wa-btn" style="padding:7px 14px;font-size:12px" href="${waUrl}" target="_blank">💳 प्लान रिन्यू करें (WhatsApp Admin)</a>
+      </div>`;
+    card.classList.remove("hidden");
+  }
+
+  async function checkShopStatus() {
+    const resEl = document.getElementById("s-res");
+    const sid = document.getElementById("s-id").value.trim().toUpperCase();
+    const spin = document.getElementById("s-pin").value.trim();
+    if (!sid || !spin) { resEl.innerText = "⚠️ पहले Shop ID और 6-Digit PIN डालें!"; return; }
+    resEl.innerText = "⏳ स्टेटस लोड हो रहा है...";
+    try {
+      const sr = await fetch(`${FB_DB}/shops/${sid}.json`);
+      const sdata = await sr.json();
+      if (!sdata || String(sdata.pin) !== spin) {
+        document.getElementById("s-status-card").classList.add("hidden");
+        resEl.innerText = "❌ गलत Shop ID या PIN!";
+        return;
+      }
+      resEl.innerText = "";
+      renderShopStatusCard(sid, sdata);
+    } catch (e) { resEl.innerText = "⚠️ नेटवर्क एरर, कृपया पुनः प्रयास करें।"; }
+  }
+  function autoGenCredentials() {
+    const cityRaw = (document.getElementById("g-city").value || "OB").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const prefix = cityRaw || "OB";
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let randCode = "";
+    for (let i = 0; i < 4; i++) {
+      randCode += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    const randPin = Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("g-shop").value = prefix + "-" + randCode;
+    document.getElementById("g-pin").value = String(randPin);
+  }
+
+  function setShopFilter(mode) {
+    currentShopFilter = mode;
+    document.getElementById("flt-all").className = mode === "all" ? "dark" : "slate";
+    document.getElementById("flt-active").className = mode === "active" ? "green" : "slate";
+    document.getElementById("flt-exp").className = mode === "exp" ? "red" : "slate";
+    renderShopList();
+  }
+
+  function renderShopList() {
+    const q = (document.getElementById("shop-search").value || "").trim().toLowerCase();
+    const sKeys = Object.keys(cachedShops);
+    const now = Date.now();
+    let actCnt = 0, expCnt = 0;
+
+    sKeys.forEach(k => {
+      const sh = cachedShops[k];
+      const isExp = sh.blocked === true || (sh.expiry && now > sh.expiry);
+      if (isExp) expCnt++; else actCnt++;
+    });
+    document.getElementById("cnt-all").innerText = sKeys.length;
+    document.getElementById("cnt-act").innerText = actCnt;
+    document.getElementById("cnt-exp").innerText = expCnt;
+
+    const filtered = sKeys.filter(k => {
+      const sh = cachedShops[k];
+      const isExp = sh.blocked === true || (sh.expiry && now > sh.expiry);
+      if (currentShopFilter === "active" && isExp) return false;
+      if (currentShopFilter === "exp" && !isExp) return false;
+      if (!q) return true;
+      return k.toLowerCase().includes(q) || (sh.name || "").toLowerCase().includes(q) || (sh.city || "").toLowerCase().includes(q);
+    });
+
+    document.getElementById("shop-list").innerHTML = filtered.length
+      ? filtered.map(k => {
+          const sh = cachedShops[k];
+          const isBlocked = sh.blocked === true;
+          const isExp = sh.expiry && now > sh.expiry;
+          const subs = sh.subscribers || 0;
+          const safeName = (sh.name || "").replace(/'/g, "");
+          const statusHtml = isBlocked
+            ? `<span class="pill pill-exp">🚫 Blocked</span>`
+            : (isExp ? `<span class="pill pill-exp">⌛ Expired (${formatDate(sh.expiry)})</span>`
+                     : `<span class="pill pill-ok">✅ Active till ${formatDate(sh.expiry)}</span>`);
+          return `<div class="shop-item">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong>${sh.name} (${k})</strong> ${statusHtml}
+            </div>
+            <div style="color:#64748b;margin-top:4px">City: ${sh.city} | PIN: <strong>${sh.pin}</strong> | 👥 Users: <strong>${subs}</strong></div>
+            <div class="shop-actions">
+              <button onclick="reBuildQR('${k}','${safeName}','${sh.city}')">QR</button>
+              <button class="green" onclick="adjustShopDays('${k}','${safeName}',${sh.expiry || 0}, 30)">+30d</button>
+              <button class="slate" onclick="adjustShopDays('${k}','${safeName}',${sh.expiry || 0}, -30)">-30d</button>
+              <button class="${isBlocked ? 'amber' : 'red'}" onclick="toggleBlockShop('${k}', ${!isBlocked})">${isBlocked ? 'Unblock' : 'Block'}</button>
+            </div>
+          </div>`;
+        }).join("")
+      : "कोई मैचिंग दुकान नहीं मिली।";
+  }
+
   async function loadAdminData() {
     try {
       const r = await fetch(FB_DB + "/stats.json");
@@ -190,47 +341,26 @@
         : "अभी कोई यूजर दर्ज नहीं है।";
 
       const sr = await fetch(FB_DB + "/shops.json");
-      const shops = (await sr.json()) || {};
-      const sKeys = Object.keys(shops);
-      const now = Date.now();
-      document.getElementById("shop-list").innerHTML = sKeys.length
-        ? sKeys.map(k => {
-            const sh = shops[k];
-            const isBlocked = sh.blocked === true;
-            const isExp = sh.expiry && now > sh.expiry;
-            const statusHtml = isBlocked
-              ? `<span class="pill pill-exp">🚫 Blocked</span>`
-              : (isExp ? `<span class="pill pill-exp">⌛ Expired (${formatDate(sh.expiry)})</span>`
-                       : `<span class="pill pill-ok">✅ Active till ${formatDate(sh.expiry)}</span>`);
-            return `<div class="shop-item">
-              <div style="display:flex;justify-content:space-between;align-items:center">
-                <strong>${sh.name} (${k})</strong>
-                ${statusHtml}
-              </div>
-              <div style="color:#64748b;margin-top:4px">City: ${sh.city} | PIN: ${sh.pin}</div>
-              <div class="shop-actions">
-                <button onclick="reBuildQR('${k}','${sh.name.replace(/'/g,"")}','${sh.city}')">QR</button>
-                <button class="green" onclick="renewShop('${k}', ${sh.expiry || 0})">+30d Renew</button>
-                <button class="${isBlocked ? 'amber' : 'red'}" onclick="toggleBlockShop('${k}', ${!isBlocked})">${isBlocked ? 'Unblock' : 'Block'}</button>
-              </div>
-            </div>`;
-          }).join("")
-        : "अभी कोई दुकान सेव नहीं है।";
+      cachedShops = (await sr.json()) || {};
+      renderShopList();
     } catch (e) {}
   }
 
-  async function renewShop(sid, currentExp) {
-    const base = (currentExp && currentExp > Date.now()) ? currentExp : Date.now();
-    const newExp = base + (30 * 24 * 60 * 60 * 1000);
+  async function adjustShopDays(sid, sname, currentExp, deltaDays) {
+    const actionText = deltaDays > 0 ? `+${deltaDays} दिन बढ़ाने` : `${deltaDays} दिन घटाने`;
+    if (!confirm(`क्या आप वाकई ${sname} (${sid}) का प्लान ${actionText} चाहते हैं?`)) return;
+    const base = (deltaDays > 0 && (!currentExp || currentExp < Date.now())) ? Date.now() : (currentExp || Date.now());
+    const newExp = base + (deltaDays * 24 * 60 * 60 * 1000);
     await fetch(`${FB_DB}/shops/${sid}.json`, {
       method: "PATCH",
       body: JSON.stringify({ expiry: newExp, blocked: false })
     });
-    alert(`✅ ${sid} का प्लान +30 दिन बढ़ गया है! (नई वैलिडिटी: ${formatDate(newExp)})`);
+    alert(`✅ ${sid} की नई वैलिडिटी: ${formatDate(newExp)}`);
     loadAdminData();
   }
 
   async function toggleBlockShop(sid, blockState) {
+    if (!confirm(`क्या आप वाकई ${sid} को ${blockState ? 'Block' : 'Unblock'} करना चाहते हैं?`)) return;
     await fetch(`${FB_DB}/shops/${sid}.json`, {
       method: "PATCH",
       body: JSON.stringify({ blocked: blockState })
@@ -267,6 +397,7 @@
     }
     return val.startsWith("http") ? val : "https://" + val;
   }
+
   async function sendPush(role) {
     const isAdmin = role === "admin";
     const resEl = document.getElementById(isAdmin ? "a-res" : "s-res");
@@ -283,14 +414,15 @@
       const sdata = await sr.json();
       if (!sdata || String(sdata.pin) !== spin) { resEl.innerText = "❌ गलत Shop ID या PIN!"; return; }
 
+      renderShopStatusCard(sid, sdata);
       const isBlocked = sdata.blocked === true;
       const isExpired = sdata.expiry && Date.now() > sdata.expiry;
       if (isBlocked || isExpired) {
         resEl.innerText = "";
         const reason = isBlocked ? "आपका अकाउंट Admin द्वारा अस्थायी रूप से ब्लॉक किया गया है।" : `आपका OfferBell प्लान (${formatDate(sdata.expiry)}) समाप्त हो गया है।`;
-        const waMsg = encodeURIComponent(`Hello OfferBell Admin! कृपया मेरा Shop ID: ${sid} (${sdata.name}) का प्लान Renew / Activate कर दें।`);
+        const waMsg = encodeURIComponent(`नमस्ते OfferBell Admin, मुझे अपनी दुकान का सब्सक्रिप्शन प्लान रिन्यू (Recharge) कराना है।\n🏪 दुकान का नाम: ${sdata.name}\n🆔 Shop ID: ${sid}\nकृपया पेमेंट के लिए QR कोड या UPI डिटेल्स भेजें।`);
         const waUrl = ["https:/","wa" + ".me",WA_NUM].join("/") + "?text=" + waMsg;
-        renewBox.innerHTML = `<strong>⚠️ सेवा बंद है!</strong><br>${reason}<br><a class="wa-btn" href="${waUrl}" target="_blank">💬 WhatsApp पर प्लान Renew करें</a>`;
+        renewBox.innerHTML = `<strong>⚠️ सेवा बंद है!</strong><br>${reason}<br><a class="wa-btn" href="${waUrl}" target="_blank">💳 WhatsApp पर प्लान Renew करें</a>`;
         renewBox.classList.remove("hidden");
         return;
       }
@@ -346,73 +478,93 @@
     const c = document.getElementById("g-city").value.trim().toUpperCase();
     const pin = document.getElementById("g-pin").value.trim();
     const days = parseInt(document.getElementById("g-days").value, 10) || 30;
-    if (!s || !n || !c || !pin) return alert("कृपया Shop ID, नाम, City Code और PIN चारों भरें!");
+    if (!s || !n || !c || !pin) return alert("कृपया दुकान का नाम और City Code भरें!");
 
     const expiry = Date.now() + (days * 24 * 60 * 60 * 1000);
     await fetch(`${FB_DB}/shops/${s}.json`, {
       method: "PUT",
-      body: JSON.stringify({ name: n, city: c, pin: pin, expiry: expiry, blocked: false })
+      body: JSON.stringify({ name: n, city: c, pin: pin, expiry: expiry, blocked: false, subscribers: 0 })
     });
     reBuildQR(s, n, c);
+    autoGenCredentials();
     loadAdminData();
   }
 
   function reBuildQR(s, n, c) {
     const link = `${SITE_BASE}?shop=${encodeURIComponent(s)}&name=${encodeURIComponent(n)}&city=${encodeURIComponent(c)}`;
     const qrImg = ["https:/","api" + ".qrserver.com","v1/create-qr-code/?size=300x300&data="].join("/") + encodeURIComponent(link);
-    document.getElementById("qrBox").innerHTML = `
-      <img id="qrPreview" crossorigin="anonymous" src="${qrImg}" style="margin:10px auto;display:block;border-radius:12px">
+    document.getElementById("qrBox").innerHTML = `<img id="qrPreview" crossorigin="anonymous" src="${qrImg}" style="margin:10px auto;display:block;border-radius:12px">
       <button class="amber" onclick="downloadPoster('${n.replace(/'/g,"")}','${c}','${s}')">🖼️ Download Printable Shop Standee</button>
-      <div style="font-size:11px;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px;margin-top:8px">${link}</div>
-    `;
+      <div style="font-size:11px;word-break:break-all;background:#f1f5f9;padding:8px;border-radius:8px;margin-top:8px">${link}</div>`;
   }
 
   function downloadPoster(name, city, sid) {
     const canvas = document.getElementById("posterCanvas");
     const ctx = canvas.getContext("2d");
     const img = document.getElementById("qrPreview");
-    ctx.fillStyle = "#1e3a8a"; ctx.fillRect(0, 0, 600, 820);
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(30, 30, 540, 760);
-    ctx.fillStyle = "#1d4ed8"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
-    ctx.fillText("VIP OFFERS & DISCOUNTS", 300, 95);
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 36px sans-serif";
-    ctx.fillText(name.toUpperCase(), 300, 155);
-    ctx.fillStyle = "#475569"; ctx.font = "20px sans-serif";
-    ctx.fillText("स्कैन करें और पाएं इस दुकान के खास ऑफर्स!", 300, 200);
-    ctx.drawImage(img, 140, 235, 320, 320);
-    ctx.fillStyle = "#16a34a"; ctx.font = "bold 22px sans-serif";
-    ctx.fillText("Scan -> Open Link -> Tap 'Allow'", 300, 605);
-    ctx.fillStyle = "#f1f5f9"; ctx.fillRect(30, 660, 540, 130);
-    ctx.fillStyle = "#0f172a"; ctx.font = "bold 20px sans-serif";
-    ctx.fillText("⚡ Powered by OfferBell Local Ad Network", 300, 710);
-    ctx.fillStyle = "#475569"; ctx.font = "18px sans-serif";
-    ctx.fillText("Support: +91 7903721756  |  " + city + " • " + sid, 300, 750);
+
+    ctx.fillStyle = "#1e3a8a";
+    ctx.fillRect(0, 0, 600, 820);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(28, 28, 544, 764);
+
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = "bold 36px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("SCAN FOR VIP OFFERS", 300, 100);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(name.slice(0, 26), 300, 155);
+
+    ctx.fillStyle = "#2563eb";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("📍 " + city + "  •  ID: " + sid, 300, 195);
+
+    ctx.drawImage(img, 140, 230, 320, 320);
+
+    ctx.fillStyle = "#16a34a";
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText("1. Scan QR   2. Tap Allow", 300, 610);
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "20px sans-serif";
+    ctx.fillText("सीधे मोबाइल पर पाएं खास डिस्काउंट व ऑफर्स!", 300, 655);
+
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText("Powered by OfferBell.in", 300, 750);
+
     const a = document.createElement("a");
-    a.download = sid + "_OfferBell_Standee.png";
+    a.download = `OfferBell_${sid}_Standee.png`;
     a.href = canvas.toDataURL("image/png");
     a.click();
   }
 
   function switchView(v) {
-    ["customer","shop","admin"].forEach(id => document.getElementById("view-" + id).classList.add("hidden"));
-    document.getElementById("view-" + v).classList.remove("hidden");
+    ["customer", "shop", "admin"].forEach(id => {
+      document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
+    });
+    if (v === "admin") {
+      autoGenCredentials();
+      loadAdminData();
+    }
   }
 
-  let tapCount = 0, tapTimer;
+  let taps = 0, tapTimer = null;
   function secretTap() {
-    tapCount++;
+    taps++;
     clearTimeout(tapTimer);
-    if (tapCount >= 5) { tapCount = 0; openAdmin(); }
-    else { tapTimer = setTimeout(() => { tapCount = 0; }, 2000); }
+    tapTimer = setTimeout(() => { taps = 0; }, 1500);
+    if (taps >= 5) {
+      taps = 0;
+      const p = prompt("Enter Master Admin Password:");
+      if (p === ADMIN_PASS) switchView("admin");
+      else if (p !== null) alert("❌ गलत पासवर्ड!");
+    }
   }
 
-  function openAdmin() {
-    const p = prompt("Master Admin Password डालें:");
-    if (p === ADMIN_PASS) { switchView("admin"); loadAdminData(); }
-    else if (p !== null) { alert("❌ गलत पासवर्ड!"); }
-  }
-
-  if (params.get("admin") === "1") { setTimeout(openAdmin, 400); }
+  if (params.get("view") === "shop") switchView("shop");
 </script>
 </body>
 </html>
