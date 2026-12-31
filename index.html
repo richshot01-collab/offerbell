@@ -37,6 +37,17 @@
   .filter-row{display:flex;gap:6px;margin-bottom:10px}
   .filter-row button{padding:7px;font-size:12px;margin-top:0}
   label.file-btn{display:block;background:#e2e8f0;color:#1e293b;text-align:center;padding:10px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px}
+  .promo-wrap{margin-top:14px}
+  .promo-head{font-size:13px;font-weight:800;color:#1e293b;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .slider-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding-bottom:8px;scrollbar-width:none}
+  .slider-track::-webkit-scrollbar{display:none}
+  .slide-card{min-width:86%;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.06);scroll-snap-align:center;border:1px solid #e2e8f0;text-align:left}
+  .phone-mock{background:#0f172a;border-radius:14px;padding:10px;color:#fff;margin:8px 0}
+  .notif-box{background:#fff;color:#0f172a;border-radius:10px;padding:10px;font-size:12px}
+  .notif-banner{height:78px;border-radius:8px;background:linear-gradient(135deg,#2563eb,#16a34a);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;margin-top:6px;text-align:center;padding:6px}
+  .dots{display:flex;justify-content:center;gap:6px;margin-top:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:#cbd5e1;transition:.3s}
+  .dot.active{width:18px;border-radius:6px;background:#2563eb}
 </style>
 </head>
 <body>
@@ -46,6 +57,52 @@
   <p style="font-size:14px;color:#475569;margin-bottom:16px">इस दुकान और अपने शहर के खास डिस्काउंट व ऑफर्स सीधे मोबाइल पर पाने के लिए नीचे बटन दबाएं।</p>
   <button id="btn-subscribe" class="green" onclick="subscribeUser()">🔔 Allow Offers & Alerts</button>
   <p id="sub-status" style="margin-top:10px;font-size:13px;font-weight:600;color:#16a34a"></p>
+</div>
+
+<div id="home-slider-box" class="promo-wrap hidden">
+  <div class="promo-head">
+    <span>✨ OfferBell कैसे काम करता है?</span>
+    <span style="font-size:11px;color:#2563eb">Swipe करें →</span>
+  </div>
+  <div class="slider-track" id="promoTrack" onscroll="updateDots()">
+    <div class="slide-card">
+      <span class="badge" style="margin-bottom:4px">1. Live Phone Preview</span>
+      <h4 style="font-size:15px;color:#0f172a">10,000 लोगों के फोन पर ऐसा दिखेगा आपका ऑफर</h4>
+      <div class="phone-mock">
+        <div style="font-size:10px;color:#94a3b8;margin-bottom:4px">🔔 OfferBell • Just now</div>
+        <div class="notif-box">
+          <strong>🔥 आज की महा-बचत! सभी कपड़ों पर 50% OFF</strong>
+          <div style="color:#475569;font-size:11px;margin-top:2px">सिर्फ आज रात 9 बजे तक! ऑर्डर के लिए अभी टैप करें।</div>
+          <div class="notif-banner">🎉 FLAT 50% DISCOUNT<br>Tap to Order on WhatsApp →</div>
+        </div>
+      </div>
+      <p style="font-size:12px;color:#475569">सीधे लॉक-स्क्रीन पर बड़ा बैनर और टाइटल दिखने से ग्राहक तुरंत आपकी दुकान की ओर खिंचे आते हैं।</p>
+    </div>
+
+    <div class="slide-card">
+      <span class="badge" style="background:#dcfce7;color:#15803d;margin-bottom:4px">2. ग्राहक कैसे जुड़ते हैं?</span>
+      <h4 style="font-size:15px;color:#0f172a">बिना कोई ऐप डाउनलोड किए 3 सेकंड में जुड़ें</h4>
+      <div style="background:#f8fafc;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;line-height:1.8">
+        <div>📱 <strong>Step 1:</strong> दुकान पर लगा OfferBell QR स्कैन करें</div>
+        <div>🔔 <strong>Step 2:</strong> स्क्रीन पर <strong>Allow</strong> बटन दबाएं</div>
+        <div>🎁 <strong>Step 3:</strong> ग्राहक हमेशा के लिए आपकी दुकान से जुड़ गया!</div>
+      </div>
+      <p style="font-size:12px;color:#475569">न मोबाइल नंबर मांगने का झंझट, न ऐप इंस्टॉल करने की परेशानी—इसीलिए 90% ग्राहक तुरंत जुड़ते हैं।</p>
+    </div>
+
+    <div class="slide-card">
+      <span class="badge" style="background:#fef3c7;color:#b45309;margin-bottom:4px">3. Sales Growth 3X</span>
+      <h4 style="font-size:15px;color:#0f172a">एक क्लिक में हजारों ग्राहकों तक संदेश और सीधे WhatsApp ऑर्डर</h4>
+      <div class="stat-grid" style="margin:10px 0">
+        <div class="stat-box"><div class="stat-num" style="font-size:18px">1 Click</div><div style="font-size:11px">10,000+ तक पहुँच</div></div>
+        <div class="stat-box"><div class="stat-num" style="font-size:18px;color:#16a34a">Direct</div><div style="font-size:11px">WhatsApp पर ऑर्डर</div></div>
+      </div>
+      <p style="font-size:12px;color:#475569">त्योहारों, नए स्टॉक या खाली दिनों में एक ऑफर भेजें और पुराने ग्राहकों को बार-बार अपनी दुकान पर बुलाएं।</p>
+    </div>
+  </div>
+  <div class="dots" id="promoDots">
+    <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+  </div>
 </div>
 
 <div id="view-shop" class="card hidden">
@@ -256,6 +313,7 @@
       renderShopStatusCard(sid, sdata);
     } catch (e) { resEl.innerText = "⚠️ नेटवर्क एरर, कृपया पुनः प्रयास करें।"; }
   }
+
   function autoGenCredentials() {
     const cityRaw = (document.getElementById("g-city").value || "OB").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     const prefix = cityRaw || "OB";
@@ -327,7 +385,6 @@
         }).join("")
       : "कोई मैचिंग दुकान नहीं मिली।";
   }
-
   async function loadAdminData() {
     try {
       const r = await fetch(FB_DB + "/stats.json");
@@ -541,10 +598,29 @@
     a.click();
   }
 
+  if (shopId === "GENERAL" && params.get("view") !== "shop") {
+    document.getElementById("home-slider-box").classList.remove("hidden");
+    setInterval(() => {
+      const tr = document.getElementById("promoTrack");
+      if (!tr || document.getElementById("home-slider-box").classList.contains("hidden")) return;
+      const step = tr.clientWidth * 0.86;
+      if (tr.scrollLeft + tr.clientWidth >= tr.scrollWidth - 10) tr.scrollTo({ left: 0, behavior: "smooth" });
+      else tr.scrollBy({ left: step, behavior: "smooth" });
+    }, 4000);
+  }
+
+  function updateDots() {
+    const tr = document.getElementById("promoTrack");
+    const dots = document.querySelectorAll("#promoDots .dot");
+    const idx = Math.round(tr.scrollLeft / (tr.clientWidth * 0.86));
+    dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+  }
+
   function switchView(v) {
     ["customer", "shop", "admin"].forEach(id => {
       document.getElementById("view-" + id).classList.toggle("hidden", id !== v);
     });
+    document.getElementById("home-slider-box").classList.toggle("hidden", v !== "customer" || shopId !== "GENERAL");
     if (v === "admin") {
       autoGenCredentials();
       loadAdminData();
