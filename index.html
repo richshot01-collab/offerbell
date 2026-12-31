@@ -4,11 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>OfferBell - Local Offers & Alerts</title>
-<script id="os-sdk" defer></script>
 <script>
-  document.getElementById("os-sdk").src = ["https:/", "cdn" + ".onesignal.com", "sdks/web/v16/OneSignalSDK.page.js"].join("/");
+  (function(){
+    var s = document.createElement("script");
+    s.src = ["https:/", "cdn" + ".onesignal.com", "sdks/web/v16/OneSignalSDK.page.js"].join("/");
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
 </script>
 <style>
+  
   *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0}
   body{background:#f1f5f9;color:#0f172a;padding:14px;max-width:500px;margin:auto}
   .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 12px rgba(0,0,0,.06);margin-bottom:14px}
@@ -218,23 +223,36 @@
     await OneSignal.init({ appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608" });
   });
 
-  async function subscribeUser() {
+    async function subscribeUser() {
     const st = document.getElementById("sub-status");
     st.innerText = "कृपया ऊपर Allow पर क्लिक करें...";
-    OneSignalDeferred.push(async function(OneSignal) {
-      await OneSignal.Notifications.requestPermission();
-      if (OneSignal.Notifications.permission) {
-        await OneSignal.User.addTags({ shop_id: shopId, city_code: cityCode, network: "offerbell_all" });
+    try {
+      if (!("Notification" in window)) {
+        st.innerText = "⚠️ आपका ब्राउज़र नोटिफिकेशन सपोर्ट नहीं करता। कृपया Chrome में खोलें।";
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === "granted") {
+        OneSignalDeferred.push(async function(OneSignal) {
+          try {
+            await OneSignal.User.PushSubscription.optIn();
+            await OneSignal.User.addTags({ shop_id: shopId, city_code: cityCode, network: "offerbell_all" });
+          } catch (e) {}
+        });
         if (!localStorage.getItem("ob_counted_" + shopId)) {
           localStorage.setItem("ob_counted_" + shopId, "1");
           trackLiveUser();
         }
         st.innerText = "✅ जुड़ने के लिए धन्यवाद! अब आपको ऑफर्स मिलते रहेंगे।";
       } else {
-        st.innerText = "⚠️ कृपया ब्राउज़र सेटिंग से Notification Allow करें।";
+        st.innerText = "⚠️ आपने Allow नहीं किया। कृपया Chrome सेटिंग से Notification Allow करें।";
       }
-    });
+    } catch (e) {
+      st.innerText = "⚠️ कृपया यह लिंक Google Chrome में खोलें।";
+    }
   }
+
+
 
   async function trackLiveUser() {
     try {
