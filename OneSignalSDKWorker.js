@@ -1,2 +1,2 @@
-importScripts(importScripts("https://onesignal.com");
+importScripts("https://onesignal.com");
 
