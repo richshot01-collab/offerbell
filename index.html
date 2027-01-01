@@ -224,36 +224,29 @@
     await OneSignal.init({ appId: "c7b82a1a-808a-4c4d-9070-ce69fee73608" });
   });
 
-    async function subscribeUser() {
+      async function subscribeUser() {
     const st = document.getElementById("sub-status");
-    st.innerText = "कृपया ऊपर Allow पर क्लिक करें...";
-    try {
-      if (!("Notification" in window)) {
-        st.innerText = "⚠️ आपका ब्राउज़र नोटिफिकेशन सपोर्ट नहीं करता। कृपया Chrome में खोलें।";
-        return;
-      }
-      const perm = await Notification.requestPermission();
-      if (perm === "granted") {
-        OneSignalDeferred.push(async function(OneSignal) {
-          try {
-            await OneSignal.User.PushSubscription.optIn();
-            await OneSignal.User.addTags({ shop_id: shopId, city_code: cityCode, network: "offerbell_all" });
-          } catch (e) {}
-        });
-        if (!localStorage.getItem("ob_counted_" + shopId)) {
-          localStorage.setItem("ob_counted_" + shopId, "1");
-          trackLiveUser();
+    st.innerText = "कृपया 2 सेकंड रुकें, Allow पॉप-अप खुल रहा है...";
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.Notifications.requestPermission();
+        await OneSignal.User.PushSubscription.optIn();
+        if (OneSignal.Notifications.permission) {
+          await OneSignal.User.addTags({ shop_id: shopId, city_code: cityCode, network: "offerbell_all" });
+          if (!localStorage.getItem("ob_counted_" + shopId)) {
+            localStorage.setItem("ob_counted_" + shopId, "1");
+            trackLiveUser();
+          }
+          st.innerText = "✅ जुड़ने के लिए धन्यवाद! अब आपको ऑफर्स मिलते रहेंगे।";
+        } else {
+          st.innerText = "⚠️ कृपया Chrome सेटिंग से Notification Allow करें।";
         }
-        st.innerText = "✅ जुड़ने के लिए धन्यवाद! अब आपको ऑफर्स मिलते रहेंगे।";
-      } else {
-        st.innerText = "⚠️ आपने Allow नहीं किया। कृपया Chrome सेटिंग से Notification Allow करें।";
+      } catch (e) {
+        st.innerText = "⚠️ कृपया यह पेज Google Chrome में खोलें।";
       }
-    } catch (e) {
-      st.innerText = "⚠️ कृपया यह लिंक Google Chrome में खोलें।";
-    }
+    });
   }
-
-
 
   async function trackLiveUser() {
     try {
